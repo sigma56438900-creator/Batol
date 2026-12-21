@@ -30,12 +30,8 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: .
-          unityVersion: 6000.3.29f1
           targetPlatform: Android
           buildMethod: Batol.Editor.BuildCommand.BuildAndroid
-          buildsPath: build
-          buildName: Batol
-          allowDirtyBuild: true
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
