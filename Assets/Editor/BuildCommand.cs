@@ -9,8 +9,8 @@ using UnityEngine.SceneManagement;
 namespace Batol.Editor
 {
     /// <summary>
-    /// Entry point used by GitHub Actions to create an Android APK.
-    /// If the project has no scene yet, creates a simple starter scene.
+    /// Entry point used by GitHub Actions to build the Android APK.
+    /// Creates a temporary starter scene only when the project has no main scene.
     /// </summary>
     public static class BuildCommand
     {
@@ -25,9 +25,7 @@ namespace Batol.Editor
                 Directory.CreateDirectory("build/Android");
 
                 if (!File.Exists(scenePath))
-                {
                     CreateStarterScene(scenePath);
-                }
 
                 EditorBuildSettings.scenes = new[]
                 {
@@ -36,9 +34,11 @@ namespace Batol.Editor
 
                 PlayerSettings.productName = "Batol";
                 PlayerSettings.companyName = "Batol Studio";
-                PlayerSettings.SetApplicationIdentifier(
-                    BuildTargetGroup.Android,
-                    "com.sigma56438900.batol");
+                PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.sigma56438900.batol");
+                PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+                PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+                PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
+                EditorUserBuildSettings.buildAppBundle = false;
 
                 var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
@@ -49,13 +49,10 @@ namespace Batol.Editor
                 });
 
                 if (report.summary.result != BuildResult.Succeeded)
-                {
-                    throw new Exception(
-                        $"Android build failed: {report.summary.result}. " +
-                        $"Errors: {report.summary.totalErrors}");
-                }
+                    throw new Exception($"Android build failed: {report.summary.result}. Errors: {report.summary.totalErrors}");
 
                 Debug.Log($"BATOL_APK_PATH={Path.GetFullPath(outputPath)}");
+                Debug.Log($"BATOL_BUILD_SIZE={report.summary.totalSize} bytes");
             }
             catch (Exception exception)
             {
@@ -66,19 +63,14 @@ namespace Batol.Editor
 
         private static void CreateStarterScene(string scenePath)
         {
-            var scene = EditorSceneManager.NewScene(
-                NewSceneSetup.DefaultGameObjects,
-                NewSceneMode.Single);
-
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
             floor.name = "Starter Floor";
             floor.transform.localScale = new Vector3(2f, 1f, 2f);
-
             var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             ball.name = "Basketball Placeholder";
             ball.transform.position = new Vector3(0f, 0.5f, 0f);
             ball.transform.localScale = Vector3.one * 0.5f;
-
             var camera = Camera.main;
             if (camera != null)
             {
@@ -87,7 +79,6 @@ namespace Batol.Editor
                 camera.clearFlags = CameraClearFlags.SolidColor;
                 camera.backgroundColor = new Color(0.12f, 0.16f, 0.22f);
             }
-
             EditorSceneManager.SaveScene(scene, scenePath);
         }
     }
