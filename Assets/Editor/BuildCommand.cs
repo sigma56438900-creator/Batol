@@ -16,41 +16,52 @@ namespace Batol.Editor
     {
         public static void BuildAndroid()
         {
-            const string scenePath = "Assets/Scenes/Main.unity";
-            const string outputPath = "build/Android/Batol.apk";
-
-            Directory.CreateDirectory("Assets/Scenes");
-            Directory.CreateDirectory("build/Android");
-
-            if (!File.Exists(scenePath))
+            try
             {
-                CreateStarterScene(scenePath);
+                const string scenePath = "Assets/Scenes/Main.unity";
+                const string outputPath = "build/Android/Batol.apk";
+
+                Directory.CreateDirectory("Assets/Scenes");
+                Directory.CreateDirectory("build/Android");
+
+                if (!File.Exists(scenePath))
+                {
+                    CreateStarterScene(scenePath);
+                }
+
+                EditorBuildSettings.scenes = new[]
+                {
+                    new EditorBuildSettingsScene(scenePath, true)
+                };
+
+                PlayerSettings.productName = "Batol";
+                PlayerSettings.companyName = "Batol Studio";
+                PlayerSettings.SetApplicationIdentifier(
+                    BuildTargetGroup.Android,
+                    "com.sigma56438900.batol");
+
+                var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = new[] { scenePath },
+                    locationPathName = outputPath,
+                    target = BuildTarget.Android,
+                    options = BuildOptions.None
+                });
+
+                if (report.summary.result != BuildResult.Succeeded)
+                {
+                    throw new Exception(
+                        $"Android build failed: {report.summary.result}. " +
+                        $"Errors: {report.summary.totalErrors}");
+                }
+
+                Debug.Log($"BATOL_APK_PATH={Path.GetFullPath(outputPath)}");
             }
-
-            EditorBuildSettings.scenes = new[]
+            catch (Exception exception)
             {
-                new EditorBuildSettingsScene(scenePath, true)
-            };
-
-            PlayerSettings.productName = "Batol";
-            PlayerSettings.companyName = "Batol Studio";
-
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
-            {
-                scenes = new[] { scenePath },
-                locationPathName = outputPath,
-                target = BuildTarget.Android,
-                options = BuildOptions.None
-            });
-
-            if (report.summary.result != BuildResult.Succeeded)
-            {
-                throw new Exception(
-                    $"Android build failed: {report.summary.result}. " +
-                    $"Errors: {report.summary.totalErrors}");
+                Debug.LogException(exception);
+                EditorApplication.Exit(1);
             }
-
-            Debug.Log($"BATOL_APK_PATH={Path.GetFullPath(outputPath)}");
         }
 
         private static void CreateStarterScene(string scenePath)
