@@ -30,7 +30,47 @@ jobs:
         run: |
           mkdir -p assets/models/export_glb assets/maps/export
           PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/generate_assets.py
-          QT_QPA_PLATFORM=offscreen tiled --export-map json assets/maps/source_tiled/court.tmx assets/maps/export/court.json
+          python3 - <<'PY'
+          import csv, json, xml.etree.ElementTree as ET
+          from pathlib import Path
+          source = Path("assets/maps/source_tiled/court.tmx")
+          root = ET.parse(source).getroot()
+          layers = []
+          for layer in root.findall("layer"):
+              data = layer.find("data")
+              values = [int(value.strip()) for value in data.text.replace("\\n", "").split(",") if value.strip()]
+              layers.append({
+                  "id": int(layer.attrib["id"]),
+                  "name": layer.attrib["name"],
+                  "type": "tilelayer",
+                  "width": int(layer.attrib["width"]),
+                  "height": int(layer.attrib["height"]),
+                  "data": values,
+                  "opacity": 1,
+                  "visible": True,
+                  "x": 0,
+                  "y": 0
+              })
+          output = {
+              "compressionlevel": -1,
+              "height": int(root.attrib["height"]),
+              "width": int(root.attrib["width"]),
+              "infinite": False,
+              "layers": layers,
+              "nextlayerid": max((layer["id"] for layer in layers), default=0) + 1,
+              "nextobjectid": 1,
+              "orientation": root.attrib["orientation"],
+              "renderorder": root.attrib["renderorder"],
+              "tiledversion": root.attrib.get("tiledversion", "1.10.2"),
+              "tileheight": int(root.attrib["tileheight"]),
+              "tilewidth": int(root.attrib["tilewidth"]),
+              "type": "map",
+              "version": "1.10",
+              "visible": True
+          }
+          Path("assets/maps/export/court.json").write_text(json.dumps(output, indent=2))
+          print("Exported TMX source map to JSON.")
+          PY
 
       - name: Set up Java
         uses: actions/setup-java@v4
