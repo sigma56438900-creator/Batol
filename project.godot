@@ -3,6 +3,7 @@ config_version=5
 
 [application]
 config/name="Batol"
+config/icon="res://Icon.png"
 run/main_scene="res://scenes/main.tscn"
 
 [display]
