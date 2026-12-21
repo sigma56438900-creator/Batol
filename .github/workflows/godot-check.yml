@@ -1,0 +1,29 @@
+name: Godot project check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    name: Validate Godot 4.8 project
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.8
+        run: |
+          curl -fsSL "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip" -o godot.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+          echo "$PWD" >> "$GITHUB_PATH"
+
+      - name: Import and validate project
+        run: godot --headless --editor --path . --quit
+
+      - name: Run project briefly
+        run: godot --headless --path . --quit-after 3
