@@ -23,7 +23,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender krita tiled python3-numpy
           blender --version
-          dpkg-query -W -f='${Status}\n' krita
+          dpkg-query -W -f='${Status}\\n' krita
           QT_QPA_PLATFORM=offscreen tiled --version
 
       - name: Generate Blender props and export Tiled map
@@ -31,7 +31,7 @@ jobs:
           mkdir -p assets/models/export_glb assets/maps/export
           PYTHONPATH=/usr/lib/python3/dist-packages blender --background --python tools/generate_assets.py
           python3 - <<'PY'
-          import csv, json, xml.etree.ElementTree as ET
+          import json, xml.etree.ElementTree as ET
           from pathlib import Path
           source = Path("assets/maps/source_tiled/court.tmx")
           root = ET.parse(source).getroot()
@@ -80,9 +80,11 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK components
-        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Download Godot 4.8 editor
         run: |
@@ -98,7 +100,7 @@ jobs:
           unzip -q templates.tpz -d templates
           cp templates/templates/android_debug.apk "$HOME/.local/share/godot/export_templates/4.8.stable/"
           cp templates/templates/android_release.apk "$HOME/.local/share/godot/export_templates/4.8.stable/"
-          printf "4.8.stable\n" > "$HOME/.local/share/godot/export_templates/4.8.stable/version.txt"
+          printf "4.8.stable\\n" > "$HOME/.local/share/godot/export_templates/4.8.stable/version.txt"
 
       - name: Configure Android paths for Godot
         run: |
