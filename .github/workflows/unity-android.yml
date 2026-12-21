@@ -14,15 +14,29 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: batol-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-android:
-    name: Build Android APK with Unity
+    name: Build Batol for Android
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          lfs: true
 
-      - name: Build project in Unity
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Android-
+
+      - name: Build Android APK with Unity
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -30,6 +44,7 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: .
+          unityVersion: 6000.3.29f1
           targetPlatform: Android
           buildMethod: Batol.Editor.BuildCommand.BuildAndroid
 
