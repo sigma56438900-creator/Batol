@@ -20,6 +20,7 @@ jobs:
           curl -fsSL "https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip" -o godot.zip
           unzip -q godot.zip
           chmod +x Godot_v4.8-stable_linux.x86_64
+          ln -sf "$PWD/Godot_v4.8-stable_linux.x86_64" "$PWD/godot"
           echo "$PWD" >> "$GITHUB_PATH"
 
       - name: Import and validate project
