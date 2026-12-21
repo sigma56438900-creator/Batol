@@ -23,9 +23,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender krita tiled
           blender --version
-          export QT_QPA_PLATFORM=offscreen
-          krita --version
-          tiled --version
+          dpkg-query -W -f='${Status}\n' krita
+          QT_QPA_PLATFORM=offscreen tiled --version
 
       - name: Generate Blender props and export Tiled map
         run: |
